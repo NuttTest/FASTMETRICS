@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>FAST Metrics Dashboard</title>
+<style>
+body{font-family:'Segoe UI',sans-serif;background:#f3f2f1;margin:0;padding:0}
+.header{background:#1a3a52;color:#fff;padding:12px 20px;font-size:18px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.tabs{background:#2c5f8d;display:flex;gap:0}
+.tab{padding:12px 24px;color:#fff;cursor:pointer;border:none;background:transparent;font-size:14px;font-weight:500}
+.tab:hover{background:rgba(255,255,255,0.1)}
+.tab.active{background:#fff;color:#2c5f8d;border-radius:4px 4px 0 0}
+.filters{background:#fff;padding:15px 20px;border-bottom:1px solid #e1dfdd;display:flex;gap:15px;flex-wrap:wrap}
+.filter{display:flex;flex-direction:column;gap:5px}
+.filter label{font-size:11px;color:#605e5c;font-weight:600}
+.filter select{padding:6px;border:1px solid #8a8886;border-radius:2px;font-size:13px;min-width:140px}
+.container{padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.card{background:#fff;border:1px solid #e1dfdd;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,0.05)}
+.card-title{font-size:13px;font-weight:600;color:#323130;margin-bottom:15px;border-bottom:2px solid #2c7a9e;padding-bottom:8px}
+.kpi-value{font-size:42px;font-weight:700;color:#2c7a9e;margin:10px 0}
+.kpi-label{font-size:12px;color:#605e5c}
+.kpi-trend{font-size:11px;margin-top:5px;color:#0b7a75}
+.kpi-trend.neg{color:#c4463a}
+.wide{grid-column:span 2}
+.full{grid-column:span 4}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bar-label{font-size:12px;min-width:180px;color:#323130}
+.bar-bg{flex:1;background:#f3f2f1;height:24px;border-radius:2px;position:relative}
+.bar-fill{background:#2c7a9e;height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:11px;font-weight:600}
+.bar-fill.warn{background:#45a89e}
+.bar-fill.danger{background:#6b9bb3}
+.bar-fill.good{background:#0b7a75}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+th{background:#f3f2f1;padding:10px;text-align:left;font-weight:600;color:#323130;border-bottom:2px solid #e1dfdd}
+td{padding:10px;border-bottom:1px solid #f3f2f1;color:#605e5c}
+tr:hover{background:#faf9f8}
+.donut-container{display:flex;align-items:center;gap:20px;margin-top:15px}
+.donut{width:140px;height:140px;border-radius:50%;background:conic-gradient(#2c7a9e 0deg 252deg,#45a89e 252deg 288deg,#6b9bb3 288deg 360deg);position:relative;display:flex;align-items:center;justify-content:center}
+.donut::before{content:'';width:80px;height:80px;background:#fff;border-radius:50%;position:absolute}
+.donut-center{position:relative;z-index:1;text-align:center}
+.donut-value{font-size:28px;font-weight:700;color:#2c7a9e}
+.donut-label{font-size:10px;color:#605e5c}
+.legend{display:flex;flex-direction:column;gap:8px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:12px}
+.legend-color{width:14px;height:14px;border-radius:2px}
+.note-box{margin-top:15px;padding:12px;background:#f3f2f1;border-radius:2px;font-size:11px;color:#605e5c}
+</style>
+</head>
+<body>
+<div class="header">
+<div>📊 FAST - Funds Acceptance Metrics Dashboard</div>
+<div style="font-size:12px">Last Updated: January 2026</div>
+</div>
+<div class="tabs">
+<button class="tab active" onclick="showTab('overview')">Overview</button>
+<button class="tab" onclick="showTab('performance')">BFM Performance</button>
+</div>
+<div class="filters">
+<div class="filter"><label>SITE</label><select><option>All Sites</option><option>PAX</option><option>LKE</option><option>Orlando</option></select></div>
+<div class="filter"><label>FUNDING AUTHORITY</label><select><option>All Funding Authorities</option><option>Economy Act Order</option><option>MIPR</option><option>Direct Cite</option></select></div>
+<div class="filter"><label>FISCAL YEAR</label><select><option>FY26</option><option>FY25</option><option>FY24</option></select></div>
+<div class="filter"><label>MONTH</label><select><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select></div>
+<div class="filter"><label>ORGANIZATION</label><select><option>All</option></select></div>
+<div class="filter"><label>FUNDING DOC TYPE</label><select><option>All</option><option>Purchase Requisition</option></select></div>
+</div>
+
+<div id="overview" class="tab-content active">
+<div class="container">
+<div class="card">
+<div class="card-title">Documents Received</div>
+<div class="kpi-value">1,791</div>
+<div class="kpi-label">January 2026</div>
+<div class="kpi-trend">PAX: 1,465 | LKE: 326</div>
+</div>
+<div class="card">
+<div class="card-title">Documents In-Process</div>
+<div class="kpi-value">441</div>
+<div class="kpi-label">Current Month</div>
+<div class="kpi-trend">PAX: 338 | LKE: 103</div>
+</div>
+<div class="card">
+<div class="card-title">Documents Completed</div>
+<div class="kpi-value">5,244</div>
+<div class="kpi-label">All Time</div>
+<div class="kpi-trend">PAX: 4,357 | LKE: 887</div>
+</div>
+<div class="card">
+<div class="card-title">Avg Process Time</div>
+<div class="kpi-value">3.6</div>
+<div class="kpi-label">Days</div>
+<div class="kpi-trend">PAX: 3.3 | LKE: 4.0</div>
+</div>
+
+<div class="card">
+<div class="card-title">Clean Submission Rate</div>
+<div class="kpi-value">70%</div>
+<div class="kpi-label">Never sent to 4I</div>
+<div class="kpi-trend good">↑ 5% vs last month</div>
+</div>
+<div class="card">
+<div class="card-title">Docs in Stage 4I</div>
+<div class="kpi-value">23</div>
+<div class="kpi-label">Awaiting BFM Action</div>
+<div class="kpi-trend neg">↑ 8 vs last week</div>
+</div>
+<div class="card">
+<div class="card-title">Reimbursement Accepted</div>
+<div class="kpi-value">$53.8M</div>
+<div class="kpi-label">LKE Total</div>
+</div>
+<div class="card">
+<div class="card-title">Direct Cite Accepted</div>
+<div class="kpi-value">$18.2M</div>
+<div class="kpi-label">PAX Total</div>
+</div>
+
+<div class="card wide">
+<div class="card-title">In Process Records by Current Stage</div>
+<div class="bar"><span class="bar-label">1 Comptroller Intake</span><div class="bar-bg"><div class="bar-fill" style="width:15%">18</div></div></div>
+<div class="bar"><span class="bar-label">1b No TAF Needs Org Tag</span><div class="bar-bg"><div class="bar-fill" style="width:45%">52</div></div></div>
+<div class="bar"><span class="bar-label">2 BFM / TPOC Review</span><div class="bar-bg"><div class="bar-fill" style="width:75%">87</div></div></div>
+<div class="bar"><span class="bar-label">2b CTSO Review</span><div class="bar-bg"><div class="bar-fill" style="width:8%">9</div></div></div>
+<div class="bar"><span class="bar-label">3 Technical Approver TAF Review</span><div class="bar-bg"><div class="bar-fill" style="width:25%">29</div></div></div>
+<div class="bar"><span class="bar-label">4 Certifying Official PTA Review</span><div class="bar-bg"><div class="bar-fill" style="width:85%">98</div></div></div>
+<div class="bar"><span class="bar-label">4I Incomplete - Returned to BFM</span><div class="bar-bg"><div class="bar-fill danger" style="width:20%">23</div></div></div>
+<div class="bar"><span class="bar-label">4R Review After Rework</span><div class="bar-bg"><div class="bar-fill" style="width:12%">14</div></div></div>
+<div class="bar"><span class="bar-label">5 Comptroller Analyst ERP Planning</span><div class="bar-bg"><div class="bar-fill" style="width:35%">41</div></div></div>
+<div class="bar"><span class="bar-label">6 BFM ERP Validation</span><div class="bar-bg"><div class="bar-fill" style="width:55%">64</div></div></div>
+<div class="bar"><span class="bar-label">8 Rejected</span><div class="bar-bg"><div class="bar-fill warn" style="width:10%">12</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Stage 4I - Time to Resolution by Reason</div>
+<div class="bar"><span class="bar-label">Missing TAF</span><div class="bar-bg"><div class="bar-fill danger" style="width:85%">5.2 days</div></div></div>
+<div class="bar"><span class="bar-label">Missing Supporting Documents</span><div class="bar-bg"><div class="bar-fill warn" style="width:70%">4.1 days</div></div></div>
+<div class="bar"><span class="bar-label">ERP Planning Incomplete</span><div class="bar-bg"><div class="bar-fill warn" style="width:65%">3.8 days</div></div></div>
+<div class="bar"><span class="bar-label">Comments/Justification Needed</span><div class="bar-bg"><div class="bar-fill" style="width:45%">2.6 days</div></div></div>
+<div class="bar"><span class="bar-label">Other Issues</span><div class="bar-bg"><div class="bar-fill" style="width:55%">3.2 days</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Average Days by Stage Group</div>
+<div class="bar"><span class="bar-label">Comptroller Intake (Stage 1)</span><div class="bar-bg"><div class="bar-fill good" style="width:30%">0.9 days</div></div></div>
+<div class="bar"><span class="bar-label">S&T Review (Stage 2b CTSO)</span><div class="bar-bg"><div class="bar-fill good" style="width:38%">1.1 days</div></div></div>
+<div class="bar"><span class="bar-label">BFM/TPOC/Tech Approver (Stages 1b,2,3)</span><div class="bar-bg"><div class="bar-fill" style="width:43%">1.3 days</div></div></div>
+<div class="bar"><span class="bar-label">Comptroller Review (Stage 4)</span><div class="bar-bg"><div class="bar-fill" style="width:40%">1.2 days</div></div></div>
+<div class="bar"><span class="bar-label">Stage 4I - BFM Rework</span><div class="bar-bg"><div class="bar-fill danger" style="width:60%">4.2 days</div></div></div>
+<div class="bar"><span class="bar-label">Stage 4R - Review After Rework</span><div class="bar-bg"><div class="bar-fill" style="width:25%">1.8 days</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">BFM/TPOC vs Comptroller Time Attribution</div>
+<div class="bar"><span class="bar-label">BFM/TPOC Time</span><div class="bar-bg"><div class="bar-fill" style="width:75%">11.6 days (63%)</div></div></div>
+<div class="bar"><span class="bar-label">Comptroller Time</span><div class="bar-bg"><div class="bar-fill good" style="width:37%">6.8 days (37%)</div></div></div>
+<div class="note-box">
+<div><strong>BFM/TPOC Stages:</strong> 1b (No TAF Needs Org Tag), 2 (BFM/TPOC Review), 3 (Tech Approver), 4I (Incomplete Rework)</div>
+<div style="margin-top:5px"><strong>Comptroller Stages:</strong> 1 (Intake), 4 (PTA Review), 4R (Review After Rework), 5 (ERP Planning)</div>
+</div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Submission Quality - Current Month</div>
+<div class="donut-container">
+<div class="donut"><div class="donut-center"><div class="donut-value">254</div><div class="donut-label">Total</div></div></div>
+<div class="legend">
+<div class="legend-item"><div class="legend-color" style="background:#2c7a9e"></div><span>Clean Submissions (4→5): 178 (70%)</span></div>
+<div class="legend-item"><div class="legend-color" style="background:#45a89e"></div><span>Sent to 4I Once: 56 (22%)</span></div>
+<div class="legend-item"><div class="legend-color" style="background:#6b9bb3"></div><span>Sent to 4I Multiple Times: 20 (8%)</span></div>
+</div>
+</div>
+</div>
+
+<div class="card full">
+<div class="card-title">Documents Currently in Stage 4I - Awaiting BFM Action</div>
+<table>
+<thead><tr><th>Document #</th><th>BFM</th><th>Funding Authority</th><th>Reason for Return</th><th>Days in 4I</th><th>Supervisor Notified</th></tr></thead>
+<tbody>
+<tr><td>N000042ENW034940</td><td>Gibbs, Lisa R</td><td>Economy Act Order</td><td>Missing supporting documents - TAF required but not uploaded</td><td style="color:#c4463a;font-weight:600">8</td><td>✓</td></tr>
+<tr><td>2291239 0</td><td>Pontaroulez, Sean T</td><td>MIPR</td><td>Comments field incomplete - need detailed justification for timeline</td><td style="color:#c4463a;font-weight:600">5</td><td>✓</td></tr>
+<tr><td>2264396 0</td><td>Pontaroulez, Sean T</td><td>MIPR</td><td>ERP action not confirmed complete</td><td style="color:#8a7700;font-weight:600">3</td><td>✓</td></tr>
+<tr><td>F31CALE36465104</td><td>Olmstead, Lorretta P</td><td>Direct Cite</td><td>Missing sponsor approval documentation</td><td style="font-weight:600">2</td><td>✓</td></tr>
+<tr><td>HC066201487215</td><td>Mosley, Kayla Ann</td><td>Economy Act Order</td><td>Funding doc APPN field incomplete</td><td style="font-weight:600">1</td><td>✓</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card wide">
+<div class="card-title">Volume by Funding Authority</div>
+<div class="bar"><span class="bar-label">Economy Act Order</span><div class="bar-bg"><div class="bar-fill" style="width:85%">142 docs</div></div></div>
+<div class="bar"><span class="bar-label">MIPR</span><div class="bar-bg"><div class="bar-fill" style="width:65%">108 docs</div></div></div>
+<div class="bar"><span class="bar-label">Direct Cite</span><div class="bar-bg"><div class="bar-fill" style="width:45%">75 docs</div></div></div>
+<div class="bar"><span class="bar-label">Reimbursable</span><div class="bar-bg"><div class="bar-fill" style="width:30%">50 docs</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Avg Processing Time by Funding Authority</div>
+<div class="bar"><span class="bar-label">Direct Cite</span><div class="bar-bg"><div class="bar-fill good" style="width:65%">14.6 days</div></div></div>
+<div class="bar"><span class="bar-label">Economy Act Order</span><div class="bar-bg"><div class="bar-fill" style="width:75%">16.8 days</div></div></div>
+<div class="bar"><span class="bar-label">MIPR</span><div class="bar-bg"><div class="bar-fill warn" style="width:85%">19.2 days</div></div></div>
+<div class="bar"><span class="bar-label">Reimbursable</span><div class="bar-bg"><div class="bar-fill danger" style="width:95%">21.4 days</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Top Reasons for Return to Stage 4I</div>
+<div class="bar"><span class="bar-label">Missing TAF Documentation</span><div class="bar-bg"><div class="bar-fill danger" style="width:90%">34</div></div></div>
+<div class="bar"><span class="bar-label">Missing Supporting Documents</span><div class="bar-bg"><div class="bar-fill danger" style="width:75%">28</div></div></div>
+<div class="bar"><span class="bar-label">ERP Planning Incomplete</span><div class="bar-bg"><div class="bar-fill warn" style="width:60%">23</div></div></div>
+<div class="bar"><span class="bar-label">Comments/Justification Needed</span><div class="bar-bg"><div class="bar-fill" style="width:45%">17</div></div></div>
+<div class="bar"><span class="bar-label">Other Issues</span><div class="bar-bg"><div class="bar-fill" style="width:35%">13</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Tech Approver Stage (Stage 3) - Performance</div>
+<div class="bar"><span class="bar-label">Avg Time in Stage</span><div class="bar-bg"><div class="bar-fill" style="width:50%">3.5 days</div></div></div>
+<div class="bar"><span class="bar-label">Approval Rate</span><div class="bar-bg"><div class="bar-fill good" style="width:92%">92%</div></div></div>
+<div class="bar"><span class="bar-label">Currently Pending Review</span><div class="bar-bg"><div class="bar-fill warn" style="width:18%">31 docs</div></div></div>
+</div>
+</div>
+</div>
+
+<div id="performance" class="tab-content">
+<div class="container">
+<div class="card full">
+<div class="card-title">BFM Individual Performance - Stage 4I Metrics</div>
+<table>
+<thead><tr><th>BFM Name</th><th>Site</th><th>Total Submissions</th><th>Sent to 4I</th><th>Clean Submission Rate</th><th>Avg Time in 4I</th><th>Currently in 4I</th><th>Multiple Returns</th></tr></thead>
+<tbody>
+<tr><td>Shapell, Rebecca M</td><td>PAX</td><td>31</td><td>5</td><td style="color:#0b7a75;font-weight:600">84%</td><td>2.4 days</td><td>0</td><td>0</td></tr>
+<tr><td>Mosley, Kayla Ann</td><td>PAX</td><td>38</td><td>8</td><td style="color:#0b7a75;font-weight:600">79%</td><td>3.1 days</td><td>1</td><td>1</td></tr>
+<tr><td>Olmstead, Lorretta P</td><td>PAX</td><td>35</td><td>12</td><td style="color:#8a7700;font-weight:600">66%</td><td>3.8 days</td><td>3</td><td>2</td></tr>
+<tr><td>Gibbs, Lisa R</td><td>LKE</td><td>42</td><td>15</td><td style="color:#8a7700;font-weight:600">64%</td><td>4.2 days</td><td>2</td><td>3</td></tr>
+<tr><td>Pontaroulez, Sean T</td><td>PAX</td><td>29</td><td>11</td><td style="color:#c4463a;font-weight:600">62%</td><td>5.1 days</td><td>4</td><td>4</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="card wide">
+<div class="card-title">BFM Clean Submission Rate Comparison</div>
+<div class="bar"><span class="bar-label">Shapell, Rebecca M</span><div class="bar-bg"><div class="bar-fill good" style="width:84%">84%</div></div></div>
+<div class="bar"><span class="bar-label">Mosley, Kayla Ann</span><div class="bar-bg"><div class="bar-fill good" style="width:79%">79%</div></div></div>
+<div class="bar"><span class="bar-label">Olmstead, Lorretta P</span><div class="bar-bg"><div class="bar-fill" style="width:66%">66%</div></div></div>
+<div class="bar"><span class="bar-label">Gibbs, Lisa R</span><div class="bar-bg"><div class="bar-fill" style="width:64%">64%</div></div></div>
+<div class="bar"><span class="bar-label">Pontaroulez, Sean T</span><div class="bar-bg"><div class="bar-fill warn" style="width:62%">62%</div></div></div>
+<div style="margin-top:15px;font-size:11px;color:#605e5c">Target: 75% or higher clean submission rate</div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Avg Time in Stage 4I by BFM</div>
+<div class="bar"><span class="bar-label">Shapell, Rebecca M</span><div class="bar-bg"><div class="bar-fill good" style="width:40%">2.4 days</div></div></div>
+<div class="bar"><span class="bar-label">Mosley, Kayla Ann</span><div class="bar-bg"><div class="bar-fill good" style="width:52%">3.1 days</div></div></div>
+<div class="bar"><span class="bar-label">Olmstead, Lorretta P</span><div class="bar-bg"><div class="bar-fill" style="width:63%">3.8 days</div></div></div>
+<div class="bar"><span class="bar-label">Gibbs, Lisa R</span><div class="bar-bg"><div class="bar-fill warn" style="width:70%">4.2 days</div></div></div>
+<div class="bar"><span class="bar-label">Pontaroulez, Sean T</span><div class="bar-bg"><div class="bar-fill danger" style="width:85%">5.1 days</div></div></div>
+<div style="margin-top:15px;font-size:11px;color:#605e5c">Target: 3.0 days or less average resolution time</div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Documents Currently in 4I by BFM</div>
+<div class="bar"><span class="bar-label">Pontaroulez, Sean T</span><div class="bar-bg"><div class="bar-fill danger" style="width:80%">4 docs</div></div></div>
+<div class="bar"><span class="bar-label">Olmstead, Lorretta P</span><div class="bar-bg"><div class="bar-fill warn" style="width:60%">3 docs</div></div></div>
+<div class="bar"><span class="bar-label">Gibbs, Lisa R</span><div class="bar-bg"><div class="bar-fill" style="width:40%">2 docs</div></div></div>
+<div class="bar"><span class="bar-label">Mosley, Kayla Ann</span><div class="bar-bg"><div class="bar-fill" style="width:20%">1 doc</div></div></div>
+<div class="bar"><span class="bar-label">Shapell, Rebecca M</span><div class="bar-bg"><div class="bar-fill good" style="width:0%">0 docs</div></div></div>
+</div>
+
+<div class="card wide">
+<div class="card-title">Multiple Returns to 4I by BFM</div>
+<div class="bar"><span class="bar-label">Pontaroulez, Sean T</span><div class="bar-bg"><div class="bar-fill danger" style="width:80%">4 docs</div></div></div>
+<div class="bar"><span class="bar-label">Gibbs, Lisa R</span><div class="bar-bg"><div class="bar-fill warn" style="width:60%">3 docs</div></div></div>
+<div class="bar"><span class="bar-label">Olmstead, Lorretta P</span><div class="bar-bg"><div class="bar-fill" style="width:40%">2 docs</div></div></div>
+<div class="bar"><span class="bar-label">Mosley, Kayla Ann</span><div class="bar-bg"><div class="bar-fill" style="width:20%">1 doc</div></div></div>
+<div class="bar"><span class="bar-label">Shapell, Rebecca M</span><div class="bar-bg"><div class="bar-fill good" style="width:0%">0 docs</div></div></div>
+<div style="margin-top:15px;font-size:11px;color:#605e5c">Documents that have been sent back to 4I more than once</div>
+</div>
+
+<div class="card full">
+<div class="card-title">Most Common Issues by BFM</div>
+<table>
+<thead><tr><th>BFM Name</th><th>Most Common Issue</th><th>Count</th><th>Second Most Common</th><th>Count</th></tr></thead>
+<tbody>
+<tr><td>Pontaroulez, Sean T</td><td>Comments/Justification Incomplete</td><td>5</td><td>ERP Planning Issues</td><td>4</td></tr>
+<tr><td>Gibbs, Lisa R</td><td>Missing TAF Documentation</td><td>7</td><td>Missing Supporting Docs</td><td>5</td></tr>
+<tr><td>Olmstead, Lorretta P</td><td>Missing Supporting Documents</td><td>6</td><td>ERP Planning Issues</td><td>3</td></tr>
+<tr><td>Mosley, Kayla Ann</td><td>Missing TAF Documentation</td><td>4</td><td>APPN Field Issues</td><td>2</td></tr>
+<tr><td>Shapell, Rebecca M</td><td>Comments/Justification Incomplete</td><td>3</td><td>Minor Field Issues</td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+function showTab(tabName) {
+  const tabs = document.querySelectorAll('.tab');
+  const contents = document.querySelectorAll('.tab-content');
+  
+  tabs.forEach(tab => tab.classList.remove('active'));
+  contents.forEach(content => content.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById(tabName).classList.add('active');
+}
+</script>
+</body>
+</html>
